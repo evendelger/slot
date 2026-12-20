@@ -1,0 +1,8 @@
+.DS_Store
+
+# server
+server/.env
+server/bin/
+*.db
+*.db-shm
+*.db-wal
