@@ -16,4 +16,4 @@ Flutter + Flame (app/)  ── REST: /api/slot, /api/wallet, /api/spins ──�
 например обновляет общий джекпот.
 
 - [server/](server/README.md) — API, идемпотентность, RNG, расчёт RTP
-- app/ — клиент на Flame (в работе)
+- [app/](app/README.md) — клиент на Flame: анимация барабанов, повторы, восстановление спина
