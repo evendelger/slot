@@ -35,6 +35,9 @@ class SlotGame extends FlameGame implements ReelsView {
   /// Пауза между остановками соседних барабанов, секунд.
   static const stagger = 0.3;
 
+  /// Сколько длится показ крупного выигрыша. Столько же идёт Lottie.
+  static const bigWinDuration = Duration(milliseconds: 2500);
+
   /// Насколько дольше крутится последний барабан при предвкушении.
   static const anticipation = 1.1;
 
@@ -161,11 +164,11 @@ class SlotGame extends FlameGame implements ReelsView {
       _reels[i].highlighted = i < reels;
     }
     _payline?.glowing = true;
-    if (big) _coins();
+    if (big) showCoins();
     final done = Completer<void>();
     world.add(
       TimerComponent(
-        period: big ? 2.5 : 1.2,
+        period: big ? bigWinDuration.inMilliseconds / 1000 : 1.2,
         removeOnFinish: true,
         onTick: done.complete,
       ),
@@ -205,8 +208,8 @@ class SlotGame extends FlameGame implements ReelsView {
     ]);
   }
 
-  /// Монеты из центра: крупный выигрыш.
-  void _coins() {
+  /// Монеты из центра: крупный выигрыш или демо.
+  void showCoins() {
     final rnd = Random();
     const colors = [Color(0xFFFFD54F), Color(0xFFFFB300), Color(0xFFFFF176)];
     world.add(

@@ -238,6 +238,14 @@ void main() {
       await big.load();
       await big.spin();
       expect(reels.bigWin, isTrue);
+      expect((big.value as SlotReady).bigWin, isTrue);
+
+      // Ставку сменили после выигрыша: он остаётся крупным.
+      big.setBet(50);
+      expect((big.value as SlotReady).bigWin, isTrue);
+      api.nextStops = [1, 1, 1];
+      await big.spin();
+      expect((big.value as SlotReady).bigWin, isFalse);
     });
   });
 

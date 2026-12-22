@@ -42,6 +42,7 @@ class BalanceBar extends StatelessWidget {
     required this.onReset,
     this.onMinigame,
     this.showMinigame = false,
+    this.onDemo,
   });
 
   final int balance;
@@ -55,6 +56,9 @@ class BalanceBar extends StatelessWidget {
 
   /// Есть ли мини-игра на этой платформе.
   final bool showMinigame;
+
+  /// Показать BIG WIN без спина. null — не демо-сборка.
+  final VoidCallback? onDemo;
 
   @override
   Widget build(BuildContext context) => Row(
@@ -73,6 +77,12 @@ class BalanceBar extends StatelessWidget {
         ),
       ),
       const Spacer(),
+      if (onDemo != null)
+        IconButton(
+          tooltip: 'Демо: BIG WIN',
+          onPressed: onDemo,
+          icon: const Icon(Icons.auto_awesome, color: Palette.textDim),
+        ),
       if (showMinigame)
         IconButton(
           tooltip: 'Мини-игра',
@@ -113,32 +123,26 @@ class _Coin extends StatelessWidget {
 
 /// Строка под барабанами: выигрыш последнего спина.
 class WinLine extends StatelessWidget {
-  const WinLine({
-    super.key,
-    required this.state,
-    required this.bigWinMultiplier,
-  });
+  const WinLine({super.key, required this.state});
 
   final SlotReady state;
-  final int bigWinMultiplier;
 
   @override
   Widget build(BuildContext context) {
     final win = state.lastWin;
     final Widget child;
     if (win > 0 && state.phase != SpinPhase.spinning) {
-      final big = win >= state.bet * bigWinMultiplier;
       // Чем крупнее выигрыш, тем дольше счётчик: от 0,5 до 2 с.
       final ms = (500 + 30 * win / max(state.bet, 1)).clamp(500, 2000).round();
       child = Column(
         key: ValueKey(state.spinCount),
         mainAxisSize: MainAxisSize.min,
         children: [
-          Text(
-            big ? 'BIG WIN!' : 'ВЫИГРЫШ',
+          const Text(
+            'ВЫИГРЫШ',
             style: TextStyle(
-              color: big ? Palette.spinA : Palette.textDim,
-              fontSize: big ? 18 : 13,
+              color: Palette.textDim,
+              fontSize: 13,
               fontWeight: FontWeight.w800,
               letterSpacing: 2,
             ),

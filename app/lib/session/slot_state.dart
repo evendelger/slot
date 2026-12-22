@@ -54,6 +54,7 @@ final class SlotReady extends SlotState {
     required this.bet,
     this.phase = SpinPhase.idle,
     this.lastWin = 0,
+    this.bigWin = false,
     this.spinCount = 0,
     this.hasPending = false,
     this.notice,
@@ -68,6 +69,10 @@ final class SlotReady extends SlotState {
 
   /// Выигрыш последнего спина, 0 — не было.
   final int lastWin;
+
+  /// Крупный ли он. Считается от ставки спина: ставку на экране можно
+  /// сменить, пока выигрыш ещё подсвечен.
+  final bool bigWin;
 
   /// Сколько спинов показано: ключ для анимации счётчика выигрыша.
   final int spinCount;
@@ -88,6 +93,7 @@ final class SlotReady extends SlotState {
     int? bet,
     SpinPhase? phase,
     int? lastWin,
+    bool? bigWin,
     int? spinCount,
     bool? hasPending,
     Notice? Function()? notice,
@@ -97,6 +103,7 @@ final class SlotReady extends SlotState {
     bet: bet ?? this.bet,
     phase: phase ?? this.phase,
     lastWin: lastWin ?? this.lastWin,
+    bigWin: bigWin ?? this.bigWin,
     spinCount: spinCount ?? this.spinCount,
     hasPending: hasPending ?? this.hasPending,
     notice: notice != null ? notice() : this.notice,

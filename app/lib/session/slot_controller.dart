@@ -135,6 +135,7 @@ class SlotController extends ValueNotifier<SlotState> {
       balance: balance,
       phase: SpinPhase.spinning,
       lastWin: 0,
+      bigWin: false,
       hasPending: true,
       notice: () => notice,
     );
@@ -181,6 +182,7 @@ class SlotController extends ValueNotifier<SlotState> {
     value = _ready.copyWith(
       balance: result.balance,
       lastWin: result.win,
+      bigWin: result.win >= result.bet * bigWinMultiplier,
       spinCount: _ready.spinCount + 1,
       phase: won ? SpinPhase.celebrating : SpinPhase.idle,
       hasPending: false,
@@ -188,7 +190,7 @@ class SlotController extends ValueNotifier<SlotState> {
     if (!won) return;
     await _reels.showWin(
       reels: _ready.config.winningReels(result.symbols),
-      big: result.win >= result.bet * bigWinMultiplier,
+      big: _ready.bigWin,
     );
     // За время подсветки игрок мог начать новый спин.
     if (seq == _seq && _ready.phase == SpinPhase.celebrating) {

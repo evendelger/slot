@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flame/game.dart';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
@@ -7,6 +9,7 @@ import '../game/slot_game.dart';
 import '../minigame/embedded_game.dart';
 import '../session/slot_controller.dart';
 import '../session/slot_state.dart';
+import 'big_win_overlay.dart';
 import 'hud.dart';
 import 'minigame_screen.dart';
 import 'palette.dart';
@@ -14,10 +17,18 @@ import 'paytable_sheet.dart';
 
 /// Единственный экран: HUD на Flutter вокруг барабанов на Flame.
 class SlotScreen extends StatefulWidget {
-  const SlotScreen({super.key, required this.controller, required this.game});
+  const SlotScreen({
+    super.key,
+    required this.controller,
+    required this.game,
+    this.demo = false,
+  });
 
   final SlotController controller;
   final SlotGame game;
+
+  /// Показывать кнопку, которая проигрывает BIG WIN без спина.
+  final bool demo;
 
   @override
   State<SlotScreen> createState() => _SlotScreenState();
@@ -52,6 +63,33 @@ class _SlotScreenState extends State<SlotScreen> {
       ),
     ),
   );
+
+  /// Номер спина, после которого запустили демо: следующий спин его
+  /// отменяет. null — демо не идёт.
+  int? _demoAfterSpin;
+  Timer? _demoTimer;
+
+  @override
+  void dispose() {
+    _demoTimer?.cancel();
+    super.dispose();
+  }
+
+  void _playDemo(SlotReady s) {
+    if (s.phase != SpinPhase.idle || _demoAfterSpin == s.spinCount) return;
+    widget.game.showCoins();
+    setState(() => _demoAfterSpin = s.spinCount);
+    _demoTimer?.cancel();
+    _demoTimer = Timer(SlotGame.bigWinDuration, () {
+      if (mounted) setState(() => _demoAfterSpin = null);
+    });
+  }
+
+  bool _showBigWin(SlotReady s) => switch (s.phase) {
+    SpinPhase.celebrating => s.bigWin,
+    SpinPhase.idle => _demoAfterSpin == s.spinCount,
+    SpinPhase.spinning => false,
+  };
 
   Future<void> _openMinigame() async {
     // Слот не виден: два игровых цикла разом отнимали бы кадры друг у друга.
@@ -91,6 +129,7 @@ class _SlotScreenState extends State<SlotScreen> {
                     onPaytable: () => showPaytable(context, s.config, s.bet),
                     onReset: spinning || s.hasPending ? null : c.resetBalance,
                     showMinigame: minigameSupported,
+                    onDemo: widget.demo ? () => _playDemo(s) : null,
                     onMinigame: spinning ? null : _openMinigame,
                   ),
                   const SizedBox(height: 8),
@@ -99,11 +138,17 @@ class _SlotScreenState extends State<SlotScreen> {
                       child: AspectRatio(
                         aspectRatio:
                             SlotGame.worldSize.x / SlotGame.worldSize.y,
-                        child: _gameView,
+                        child: Stack(
+                          fit: StackFit.expand,
+                          children: [
+                            _gameView,
+                            if (_showBigWin(s)) const BigWinOverlay(),
+                          ],
+                        ),
                       ),
                     ),
                   ),
-                  WinLine(state: s, bigWinMultiplier: c.bigWinMultiplier),
+                  WinLine(state: s),
                   NoticeBanner(
                     notice: notice,
                     onReset: c.resetBalance,

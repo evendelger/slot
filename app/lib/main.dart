@@ -9,6 +9,7 @@ import 'data/local_store.dart';
 import 'data/slot_api.dart';
 import 'game/slot_game.dart';
 import 'session/slot_controller.dart';
+import 'ui/big_win_overlay.dart';
 import 'ui/palette.dart';
 import 'ui/slot_screen.dart';
 
@@ -30,15 +31,22 @@ Future<void> main() async {
   final game = SlotGame();
   final controller = SlotController(api: api, store: store, reels: game);
 
-  runApp(SlotApp(controller: controller, game: game));
+  runApp(SlotApp(controller: controller, game: game, demo: config.demo));
+  unawaited(BigWinOverlay.preload());
   unawaited(controller.load());
 }
 
 class SlotApp extends StatelessWidget {
-  const SlotApp({super.key, required this.controller, required this.game});
+  const SlotApp({
+    super.key,
+    required this.controller,
+    required this.game,
+    this.demo = false,
+  });
 
   final SlotController controller;
   final SlotGame game;
+  final bool demo;
 
   @override
   Widget build(BuildContext context) => MaterialApp(
@@ -50,6 +58,6 @@ class SlotApp extends StatelessWidget {
         brightness: Brightness.dark,
       ),
     ),
-    home: SlotScreen(controller: controller, game: game),
+    home: SlotScreen(controller: controller, game: game, demo: demo),
   );
 }
