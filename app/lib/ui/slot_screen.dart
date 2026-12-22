@@ -4,9 +4,11 @@ import 'package:material_ui/material_ui.dart';
 
 import '../data/api_client.dart';
 import '../game/slot_game.dart';
+import '../minigame/embedded_game.dart';
 import '../session/slot_controller.dart';
 import '../session/slot_state.dart';
 import 'hud.dart';
+import 'minigame_screen.dart';
 import 'palette.dart';
 import 'paytable_sheet.dart';
 
@@ -51,6 +53,13 @@ class _SlotScreenState extends State<SlotScreen> {
     ),
   );
 
+  Future<void> _openMinigame() async {
+    // Слот не виден: два игровых цикла разом отнимали бы кадры друг у друга.
+    widget.game.pauseEngine();
+    await MinigameScreen.open(context);
+    widget.game.resumeEngine();
+  }
+
   Widget _table(BuildContext context, SlotReady s) {
     final c = widget.controller;
     final spinning = s.phase == SpinPhase.spinning;
@@ -81,6 +90,8 @@ class _SlotScreenState extends State<SlotScreen> {
                     balance: s.balance,
                     onPaytable: () => showPaytable(context, s.config, s.bet),
                     onReset: spinning || s.hasPending ? null : c.resetBalance,
+                    showMinigame: minigameSupported,
+                    onMinigame: spinning ? null : _openMinigame,
                   ),
                   const SizedBox(height: 8),
                   Expanded(

@@ -40,6 +40,8 @@ class BalanceBar extends StatelessWidget {
     required this.balance,
     required this.onPaytable,
     required this.onReset,
+    this.onMinigame,
+    this.showMinigame = false,
   });
 
   final int balance;
@@ -47,6 +49,12 @@ class BalanceBar extends StatelessWidget {
 
   /// null — недоступно (идёт спин).
   final VoidCallback? onReset;
+
+  /// null — недоступно (идёт спин).
+  final VoidCallback? onMinigame;
+
+  /// Есть ли мини-игра на этой платформе.
+  final bool showMinigame;
 
   @override
   Widget build(BuildContext context) => Row(
@@ -65,6 +73,12 @@ class BalanceBar extends StatelessWidget {
         ),
       ),
       const Spacer(),
+      if (showMinigame)
+        IconButton(
+          tooltip: 'Мини-игра',
+          onPressed: onMinigame,
+          icon: const Icon(Icons.sports_esports, color: Palette.textDim),
+        ),
       IconButton(
         tooltip: 'Таблица выплат',
         onPressed: onPaytable,

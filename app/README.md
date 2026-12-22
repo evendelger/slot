@@ -39,7 +39,8 @@ fvm flutter run -d <iphone> \
 ## Команды
 
 ```sh
-fvm flutter test      # 42 теста: физика барабана, контроллер, API, модель
+fvm flutter test      # физика барабана, контроллер, API, модель, мини-игра
+fvm flutter test --platform chrome test/web   # канал мини-игры в настоящем Chrome
 fvm flutter analyze
 fvm flutter build web --release --dart-define=API_URL=... --dart-define=APP_TOKEN=...
 ```
@@ -57,6 +58,8 @@ fvm flutter build web --release --dart-define=API_URL=... --dart-define=APP_TOKE
   дважды. Повторы кончились — SPIN повторит тот же спин.
 - Приложение закрыли посреди спина — при запуске он доигрывается.
 - Таблица выплат (ⓘ) и сброс баланса (↺) — с сервера.
+- На Web — мини-игра «Лови монеты» на Phaser в iframe. Очки на баланс
+  не влияют.
 
 ## Тесты
 
@@ -65,4 +68,6 @@ fvm flutter build web --release --dart-define=API_URL=... --dart-define=APP_TOKE
 | `reel_motion_test` | 1 000 случайных спинов с рваными кадрами: барабан встаёт ровно на `stop`; ускорение без рывков; торможение одной длины; задержки, STOP, смена лент на ходу |
 | `slot_controller_test` | Порядок обновления баланса, id сохраняется до запроса, повтор с тем же id, исчерпанные повторы, 409, 400, 401, смена лент, восстановление после перезапуска |
 | `api_test` | Заголовки, конверт, коды ошибок, ответ не JSON, обрыв и таймаут |
+| `minigame_test` | Протокол сообщений: битые, чужие и не вовремя пришедшие; таймаут загрузки |
+| `web/iframe_channel_test` | Сообщения принимаются только от своего iframe (в Chrome) |
 | `slot_test` | `winningReels` как `Machine.evaluate` на сервере, проверка лент, числа-double из JSON на Web |

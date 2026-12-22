@@ -53,6 +53,9 @@ jobs:
       - name: Test
         run: flutter test
 
+      - name: Test in Chrome
+        run: flutter test --platform chrome test/web
+
       # API_URL и APP_TOKEN — переменные репозитория, а не секреты:
       # в веб-сборке их видит любой.
       - name: Build web
