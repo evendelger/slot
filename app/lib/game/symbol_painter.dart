@@ -41,11 +41,19 @@ Paint _stroke(Color c, double width) => Paint()
   ..strokeJoin = StrokeJoin.round;
 
 /// Объём: радиальный градиент со светом слева сверху.
-Paint _ball(Offset center, double radius, Color light, Color dark) =>
-    Paint()..shader = Gradient.radial(center.translate(-radius * 0.35, -radius * 0.35), radius * 1.4, [light, dark]);
+Paint _ball(Offset center, double radius, Color light, Color dark) => Paint()
+  ..shader = Gradient.radial(
+    center.translate(-radius * 0.35, -radius * 0.35),
+    radius * 1.4,
+    [light, dark],
+  );
 
 void _shine(Canvas c, Offset center, double radius) {
-  c.drawCircle(center.translate(-radius * 0.4, -radius * 0.42), radius * 0.2, _fill(const Color(0xB3FFFFFF)));
+  c.drawCircle(
+    center.translate(-radius * 0.4, -radius * 0.42),
+    radius * 0.2,
+    _fill(const Color(0xB3FFFFFF)),
+  );
 }
 
 void _cherry(Canvas c) {
@@ -70,9 +78,16 @@ void _cherry(Canvas c) {
         ..quadraticBezierTo(0.74, 0.28, 0.60, 0.18),
       _fill(const Color(0xFF43A047)),
     );
-  for (final (center, r) in [(const Offset(0.33, 0.68), 0.18), (const Offset(0.66, 0.72), 0.18)]) {
+  for (final (center, r) in [
+    (const Offset(0.33, 0.68), 0.18),
+    (const Offset(0.66, 0.72), 0.18),
+  ]) {
     c
-      ..drawCircle(center, r, _ball(center, r, const Color(0xFFFF6B6B), const Color(0xFFB71C1C)))
+      ..drawCircle(
+        center,
+        r,
+        _ball(center, r, const Color(0xFFFF6B6B), const Color(0xFFB71C1C)),
+      )
       ..drawCircle(center, r, _stroke(const Color(0xFF7F0000), 0.02));
     _shine(c, center, r);
   }
@@ -90,8 +105,14 @@ void _lemon(Canvas c) {
     ..addOval(Rect.fromCircle(center: const Offset(0.16, 0.52), radius: 0.06))
     ..addOval(Rect.fromCircle(center: const Offset(0.84, 0.52), radius: 0.06));
   c
-    ..drawPath(body, _ball(center, 0.33, const Color(0xFFFFF59D), const Color(0xFFF9A825)))
-    ..drawOval(Rect.fromCenter(center: center, width: 0.66, height: 0.46), _stroke(const Color(0xFFC49000), 0.02));
+    ..drawPath(
+      body,
+      _ball(center, 0.33, const Color(0xFFFFF59D), const Color(0xFFF9A825)),
+    )
+    ..drawOval(
+      Rect.fromCenter(center: center, width: 0.66, height: 0.46),
+      _stroke(const Color(0xFFC49000), 0.02),
+    );
   _shine(c, center, 0.26);
   c.restore();
 }
@@ -100,7 +121,11 @@ void _orange(Canvas c) {
   const center = Offset(0.5, 0.56);
   const r = 0.32;
   c
-    ..drawCircle(center, r, _ball(center, r, const Color(0xFFFFCC80), const Color(0xFFE65100)))
+    ..drawCircle(
+      center,
+      r,
+      _ball(center, r, const Color(0xFFFFCC80), const Color(0xFFE65100)),
+    )
     ..drawCircle(center, r, _stroke(const Color(0xFFA04000), 0.02))
     ..drawPath(
       Path()
@@ -109,7 +134,11 @@ void _orange(Canvas c) {
         ..quadraticBezierTo(0.66, 0.28, 0.50, 0.25),
       _fill(const Color(0xFF43A047)),
     )
-    ..drawCircle(const Offset(0.50, 0.26), 0.025, _fill(const Color(0xFF5D4037)));
+    ..drawCircle(
+      const Offset(0.50, 0.26),
+      0.025,
+      _fill(const Color(0xFF5D4037)),
+    );
   _shine(c, center, r);
 }
 
@@ -117,8 +146,15 @@ void _plum(Canvas c) {
   const center = Offset(0.5, 0.56);
   final oval = Rect.fromCenter(center: center, width: 0.56, height: 0.62);
   c
-    ..drawLine(const Offset(0.50, 0.27), const Offset(0.56, 0.13), _stroke(const Color(0xFF5D4037), 0.04))
-    ..drawOval(oval, _ball(center, 0.31, const Color(0xFFCE93D8), const Color(0xFF4A148C)))
+    ..drawLine(
+      const Offset(0.50, 0.27),
+      const Offset(0.56, 0.13),
+      _stroke(const Color(0xFF5D4037), 0.04),
+    )
+    ..drawOval(
+      oval,
+      _ball(center, 0.31, const Color(0xFFCE93D8), const Color(0xFF4A148C)),
+    )
     ..drawOval(oval, _stroke(const Color(0xFF2A0A4A), 0.02))
     ..drawPath(
       Path()
@@ -135,12 +171,22 @@ void _bell(Canvas c) {
     ..cubicTo(0.28, 0.62, 0.22, 0.22, 0.50, 0.20)
     ..cubicTo(0.78, 0.22, 0.72, 0.62, 0.80, 0.72)
     ..close();
-  final rim = RRect.fromLTRBR(0.14, 0.68, 0.86, 0.78, const Radius.circular(0.05));
+  final rim = RRect.fromLTRBR(
+    0.14,
+    0.68,
+    0.86,
+    0.78,
+    const Radius.circular(0.05),
+  );
   final gold = Paint()
     ..shader = Gradient.linear(
       const Offset(0.3, 0.2),
       const Offset(0.7, 0.8),
-      [const Color(0xFFFFECB3), const Color(0xFFFFB300), const Color(0xFFB26A00)],
+      [
+        const Color(0xFFFFECB3),
+        const Color(0xFFFFB300),
+        const Color(0xFFB26A00),
+      ],
       [0, 0.5, 1],
     );
   final outline = _stroke(const Color(0xFF7A4A00), 0.022);
@@ -152,19 +198,30 @@ void _bell(Canvas c) {
     ..drawPath(body, outline)
     ..drawRRect(rim, gold)
     ..drawRRect(rim, outline)
-    ..drawLine(const Offset(0.38, 0.32), const Offset(0.32, 0.60), _stroke(const Color(0x99FFFFFF), 0.04));
+    ..drawLine(
+      const Offset(0.38, 0.32),
+      const Offset(0.32, 0.60),
+      _stroke(const Color(0x99FFFFFF), 0.04),
+    );
 }
 
 void _bar(Canvas c) {
-  final plate = RRect.fromLTRBR(0.06, 0.28, 0.94, 0.72, const Radius.circular(0.08));
+  final plate = RRect.fromLTRBR(
+    0.06,
+    0.28,
+    0.94,
+    0.72,
+    const Radius.circular(0.08),
+  );
   c
     ..drawRRect(
       plate,
       Paint()
-        ..shader = Gradient.linear(const Offset(0, 0.28), const Offset(0, 0.72), [
-          const Color(0xFF424242),
-          const Color(0xFF0A0A0A),
-        ]),
+        ..shader = Gradient.linear(
+          const Offset(0, 0.28),
+          const Offset(0, 0.72),
+          [const Color(0xFF424242), const Color(0xFF0A0A0A)],
+        ),
     )
     ..drawRRect(plate, _stroke(const Color(0xFFD4A843), 0.035));
 
@@ -222,15 +279,23 @@ void _seven(Canvas c) {
     ..lineTo(0.22, 0.30)
     ..close();
   c
-    ..drawPath(seven.shift(const Offset(0.025, 0.025)), _fill(const Color(0x55000000)))
+    ..drawPath(
+      seven.shift(const Offset(0.025, 0.025)),
+      _fill(const Color(0x55000000)),
+    )
     ..drawPath(
       seven,
       Paint()
-        ..shader = Gradient.linear(const Offset(0.3, 0.16), const Offset(0.6, 0.86), [
-          const Color(0xFFFF6B6B),
-          const Color(0xFFC62828),
-        ]),
+        ..shader = Gradient.linear(
+          const Offset(0.3, 0.16),
+          const Offset(0.6, 0.86),
+          [const Color(0xFFFF6B6B), const Color(0xFFC62828)],
+        ),
     )
     ..drawPath(seven, _stroke(const Color(0xFF5A0000), 0.03))
-    ..drawLine(const Offset(0.27, 0.20), const Offset(0.74, 0.20), _stroke(const Color(0x88FFFFFF), 0.02));
+    ..drawLine(
+      const Offset(0.27, 0.20),
+      const Offset(0.74, 0.20),
+      _stroke(const Color(0x88FFFFFF), 0.02),
+    );
 }

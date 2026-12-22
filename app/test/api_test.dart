@@ -8,7 +8,10 @@ import 'package:slot/data/api_client.dart';
 import 'package:slot/data/slot_api.dart';
 import 'package:slot/domain/slot.dart';
 
-HttpSlotApi _api(MockClientHandler handler, {Duration timeout = const Duration(seconds: 5)}) => HttpSlotApi(
+HttpSlotApi _api(
+  MockClientHandler handler, {
+  Duration timeout = const Duration(seconds: 5),
+}) => HttpSlotApi(
   ApiClient(
     baseUrl: Uri.parse('http://server:8080'),
     token: 'dev',
@@ -18,7 +21,8 @@ HttpSlotApi _api(MockClientHandler handler, {Duration timeout = const Duration(s
   ),
 );
 
-http.Response _ok(Object data) => http.Response(jsonEncode({'success': true, 'data': data}), 200);
+http.Response _ok(Object data) =>
+    http.Response(jsonEncode({'success': true, 'data': data}), 200);
 
 void main() {
   test('заголовки авторизации и тело спина', () async {
@@ -70,27 +74,46 @@ void main() {
   test('ошибка в конверте → ApiException с кодом', () async {
     final api = _api(
       (_) async => http.Response(
-        jsonEncode({'success': false, 'code': 'insufficient_funds', 'message': 'insufficient funds'}),
+        jsonEncode({
+          'success': false,
+          'code': 'insufficient_funds',
+          'message': 'insufficient funds',
+        }),
         409,
       ),
     );
     await expectLater(
       api.spin('s1', 10),
       throwsA(
-        isA<ApiException>().having((e) => e.status, 'status', 409).having((e) => e.code, 'code', 'insufficient_funds'),
+        isA<ApiException>()
+            .having((e) => e.status, 'status', 409)
+            .having((e) => e.code, 'code', 'insufficient_funds'),
       ),
     );
   });
 
-  test('не JSON (страница прокси) → bad_response, временная ошибка при 5xx', () async {
-    final api = _api((_) async => http.Response('<html>Bad Gateway</html>', 502));
-    final error = await api.getWallet().then<Object?>((_) => null, onError: (Object e) => e);
-    expect(error, isA<ApiException>().having((e) => e.code, 'code', 'bad_response'));
-    expect(isTransient(error!), isTrue);
-  });
+  test(
+    'не JSON (страница прокси) → bad_response, временная ошибка при 5xx',
+    () async {
+      final api = _api(
+        (_) async => http.Response('<html>Bad Gateway</html>', 502),
+      );
+      final error = await api.getWallet().then<Object?>(
+        (_) => null,
+        onError: (Object e) => e,
+      );
+      expect(
+        error,
+        isA<ApiException>().having((e) => e.code, 'code', 'bad_response'),
+      );
+      expect(isTransient(error!), isTrue);
+    },
+  );
 
   test('обрыв сети → NetworkException', () async {
-    final api = _api((_) async => throw http.ClientException('connection refused'));
+    final api = _api(
+      (_) async => throw http.ClientException('connection refused'),
+    );
     await expectLater(api.getWallet(), throwsA(isA<NetworkException>()));
   });
 
@@ -103,7 +126,10 @@ void main() {
   });
 
   test('isTransient: 4xx не повторяем', () {
-    expect(isTransient(const ApiException(409, 'insufficient_funds', '')), isFalse);
+    expect(
+      isTransient(const ApiException(409, 'insufficient_funds', '')),
+      isFalse,
+    );
     expect(isTransient(const ApiException(500, 'internal', '')), isTrue);
     expect(isTransient(const NetworkException('x')), isTrue);
   });

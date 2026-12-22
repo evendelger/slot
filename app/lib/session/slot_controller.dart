@@ -27,7 +27,11 @@ class SlotController extends ValueNotifier<SlotState> {
     String Function()? newId,
     this._sleep = realSleep,
     this.minSpin = const Duration(milliseconds: 700),
-    this.retryDelays = const [Duration(milliseconds: 500), Duration(seconds: 1), Duration(seconds: 2)],
+    this.retryDelays = const [
+      Duration(milliseconds: 500),
+      Duration(seconds: 1),
+      Duration(seconds: 2),
+    ],
     this.bigWinMultiplier = 25,
   }) : _newId = newId ?? const Uuid().v4,
        super(const SlotLoading());
@@ -114,7 +118,9 @@ class SlotController extends ValueNotifier<SlotState> {
       final balance = await _api.resetWallet();
       value = _ready.copyWith(balance: balance, notice: () => null);
     } on Object catch (e) {
-      _setNotice(Notice(NoticeKind.error, 'Не удалось сбросить баланс: ${_describe(e)}'));
+      _setNotice(
+        Notice(NoticeKind.error, 'Не удалось сбросить баланс: ${_describe(e)}'),
+      );
     }
   }
 
@@ -135,7 +141,11 @@ class SlotController extends ValueNotifier<SlotState> {
     _reels.startSpin();
   }
 
-  Future<void> _play(PendingSpin spin, {bool recovered = false, bool begun = false}) async {
+  Future<void> _play(
+    PendingSpin spin, {
+    bool recovered = false,
+    bool begun = false,
+  }) async {
     if (!begun) {
       _beginSpin(notice: recovered ? const Notice(NoticeKind.recovered) : null);
     }
@@ -160,7 +170,10 @@ class SlotController extends ValueNotifier<SlotState> {
     await Future.any([minSpinDone, _hurry!.future]);
     // Ставка проведена, выигрыш покажем после остановки: иначе цифра
     // раскроет исход раньше барабанов.
-    value = _ready.copyWith(balance: result.balance - result.win, notice: () => recovered ? _ready.notice : null);
+    value = _ready.copyWith(
+      balance: result.balance - result.win,
+      notice: () => recovered ? _ready.notice : null,
+    );
     await _reels.stopAt(result.stops);
     await _store.clearPendingSpin();
 
@@ -187,7 +200,12 @@ class SlotController extends ValueNotifier<SlotState> {
   /// перечитываем `GET /api/slot`.
   Future<void> _ensureStripsMatch(SpinResult result) async {
     if (_ready.config.matches(result)) return;
-    final config = await retry(_api.getSlot, retryIf: isTransient, delays: retryDelays, sleep: _sleep);
+    final config = await retry(
+      _api.getSlot,
+      retryIf: isTransient,
+      delays: retryDelays,
+      sleep: _sleep,
+    );
     _reels.setStrips(config.strips);
     value = _ready.copyWith(config: config);
     if (!config.matches(result)) {
@@ -200,7 +218,10 @@ class SlotController extends ValueNotifier<SlotState> {
 
     // Ответа нет: сервер мог провести ставку. id остаётся, SPIN повторит его.
     if (isTransient(e)) {
-      value = _ready.copyWith(phase: SpinPhase.idle, notice: () => const Notice(NoticeKind.connectionLost));
+      value = _ready.copyWith(
+        phase: SpinPhase.idle,
+        notice: () => const Notice(NoticeKind.connectionLost),
+      );
       return;
     }
 
@@ -219,7 +240,10 @@ class SlotController extends ValueNotifier<SlotState> {
       case ApiException(code: 'bad_request'):
         // Скорее всего, на сервере сменились ставки.
         await _reloadConfig();
-        notice = const Notice(NoticeKind.error, 'Ставка недоступна, настройки слота обновлены');
+        notice = const Notice(
+          NoticeKind.error,
+          'Ставка недоступна, настройки слота обновлены',
+        );
       default:
         debugPrint('spin ${spin.id} failed: $e');
         notice = Notice(NoticeKind.error, 'Спин не удался: ${_describe(e)}');
@@ -237,7 +261,9 @@ class SlotController extends ValueNotifier<SlotState> {
     try {
       final config = await _api.getSlot();
       _reels.setStrips(config.strips);
-      final bet = config.bets.contains(_ready.bet) ? _ready.bet : _defaultBet(config.bets, _ready.balance);
+      final bet = config.bets.contains(_ready.bet)
+          ? _ready.bet
+          : _defaultBet(config.bets, _ready.balance);
       value = _ready.copyWith(config: config, bet: bet);
     } on Object catch (e) {
       debugPrint('reload slot config: $e');
@@ -252,11 +278,14 @@ class SlotController extends ValueNotifier<SlotState> {
     }
   }
 
-  void _setNotice(Notice? notice) => value = _ready.copyWith(notice: () => notice);
+  void _setNotice(Notice? notice) =>
+      value = _ready.copyWith(notice: () => notice);
 
   /// Ставка по умолчанию: около 1 % баланса, но не меньше минимальной.
-  static int _defaultBet(List<int> bets, int balance) =>
-      bets.lastWhere((b) => b <= max(balance ~/ 100, bets.first), orElse: () => bets.first);
+  static int _defaultBet(List<int> bets, int balance) => bets.lastWhere(
+    (b) => b <= max(balance ~/ 100, bets.first),
+    orElse: () => bets.first,
+  );
 
   static String _describe(Object e) => switch (e) {
     ApiException(:final status, :final code) => '$code ($status)',

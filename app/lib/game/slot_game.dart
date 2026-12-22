@@ -21,7 +21,10 @@ import 'symbol_atlas.dart';
 class SlotGame extends FlameGame implements ReelsView {
   SlotGame()
     : super(
-        camera: CameraComponent.withFixedResolution(width: worldSize.x, height: worldSize.y),
+        camera: CameraComponent.withFixedResolution(
+          width: worldSize.x,
+          height: worldSize.y,
+        ),
       );
 
   static final worldSize = Vector2(520, 430);
@@ -50,7 +53,10 @@ class SlotGame extends FlameGame implements ReelsView {
   static List<Rect> _windows(int count) {
     final width = (worldSize.x - 2 * _padding - (count - 1) * _gap) / count;
     final height = worldSize.y - 2 * _padding;
-    return [for (var i = 0; i < count; i++) Rect.fromLTWH(_padding + i * (width + _gap), _padding, width, height)];
+    return [
+      for (var i = 0; i < count; i++)
+        Rect.fromLTWH(_padding + i * (width + _gap), _padding, width, height),
+    ];
   }
 
   @override
@@ -106,7 +112,10 @@ class SlotGame extends FlameGame implements ReelsView {
     final first = _reels.first.strip[stops.first];
     // Первые два барабана дали дорогую пару — последний крутится дольше.
     final anticipate =
-        !_hurried && _reels.length >= 3 && _anticipated.contains(first) && _reels[1].strip[stops[1]] == first;
+        !_hurried &&
+        _reels.length >= 3 &&
+        _anticipated.contains(first) &&
+        _reels[1].strip[stops[1]] == first;
 
     final landed = <Future<void>>[];
     for (var i = 0; i < _reels.length; i++) {
@@ -117,10 +126,12 @@ class SlotGame extends FlameGame implements ReelsView {
         reel.anticipating = true;
       }
       landed.add(
-        reel.motion.stopAt(stops[i], delay: delay, brakeCells: _hurried ? 1 : null).then((_) {
-          reel.anticipating = false;
-          HapticFeedback.lightImpact();
-        }),
+        reel.motion
+            .stopAt(stops[i], delay: delay, brakeCells: _hurried ? 1 : null)
+            .then((_) {
+              reel.anticipating = false;
+              HapticFeedback.lightImpact();
+            }),
       );
     }
     await Future.wait(landed);
@@ -152,7 +163,13 @@ class SlotGame extends FlameGame implements ReelsView {
     _payline?.glowing = true;
     if (big) _coins();
     final done = Completer<void>();
-    world.add(TimerComponent(period: big ? 2.5 : 1.2, removeOnFinish: true, onTick: done.complete));
+    world.add(
+      TimerComponent(
+        period: big ? 2.5 : 1.2,
+        removeOnFinish: true,
+        onTick: done.complete,
+      ),
+    );
     await done.future;
   }
 
@@ -179,7 +196,12 @@ class SlotGame extends FlameGame implements ReelsView {
       _frame = MachineFrame(size: worldSize, windows: windows, priority: 0),
       ..._reels,
       _shade = ReelShade(windows: windows, priority: 2),
-      _payline = Payline(lineY: lineY, left: windows.first.left, right: windows.last.right, priority: 3),
+      _payline = Payline(
+        lineY: lineY,
+        left: windows.first.left,
+        right: windows.last.right,
+        priority: 3,
+      ),
     ]);
   }
 

@@ -77,7 +77,8 @@ final class SlotReady extends SlotState {
   final bool hasPending;
   final Notice? notice;
 
-  bool get canSpin => phase != SpinPhase.spinning && (hasPending || balance >= bet);
+  bool get canSpin =>
+      phase != SpinPhase.spinning && (hasPending || balance >= bet);
 
   bool get canChangeBet => phase != SpinPhase.spinning && !hasPending;
 

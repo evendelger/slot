@@ -15,9 +15,13 @@ void main() {
   late List<SlotState> states;
   var ids = 0;
 
-  SlotController controller() =>
-      SlotController(api: api, store: store, reels: reels, newId: () => 'spin-${++ids}', sleep: (_) async {})
-        ..addListener(() => states.add(c.value));
+  SlotController controller() => SlotController(
+    api: api,
+    store: store,
+    reels: reels,
+    newId: () => 'spin-${++ids}',
+    sleep: (_) async {},
+  )..addListener(() => states.add(c.value));
 
   setUp(() {
     api = FakeApi();
@@ -74,7 +78,10 @@ void main() {
       expect(ready().lastWin, 100);
       expect(reels.wonReels, 3);
       expect(reels.bigWin, isFalse);
-      expect(states.map((s) => (s as SlotReady).phase), contains(SpinPhase.celebrating));
+      expect(
+        states.map((s) => (s as SlotReady).phase),
+        contains(SpinPhase.celebrating),
+      );
       expect(ready().phase, SpinPhase.idle);
     });
 
@@ -99,34 +106,45 @@ void main() {
       await c.spin();
 
       expect(api.spinCalls, [('spin-1', 10), ('spin-1', 10), ('spin-1', 10)]);
-      expect(states.whereType<SlotReady>().map((s) => s.notice?.kind), contains(NoticeKind.retrying));
+      expect(
+        states.whereType<SlotReady>().map((s) => s.notice?.kind),
+        contains(NoticeKind.retrying),
+      );
       expect(ready().notice, isNull);
       expect(ready().balance, 990);
     });
 
-    test('повторы кончились: id остаётся, SPIN повторяет тот же спин', () async {
-      api.onSpin = (_, _) => throw const ApiException(500, 'internal', 'db down');
+    test(
+      'повторы кончились: id остаётся, SPIN повторяет тот же спин',
+      () async {
+        api.onSpin = (_, _) =>
+            throw const ApiException(500, 'internal', 'db down');
 
-      await c.spin();
+        await c.spin();
 
-      expect(api.spinCalls, hasLength(4)); // попытка и 3 повтора
-      expect(reels.calls.last, 'abort');
-      expect(ready().notice?.kind, NoticeKind.connectionLost);
-      expect(ready().hasPending, isTrue);
-      expect(ready().balance, 990, reason: 'ставка могла пройти');
-      expect(store.pendingSpin?.id, 'spin-1');
+        expect(api.spinCalls, hasLength(4)); // попытка и 3 повтора
+        expect(reels.calls.last, 'abort');
+        expect(ready().notice?.kind, NoticeKind.connectionLost);
+        expect(ready().hasPending, isTrue);
+        expect(ready().balance, 990, reason: 'ставка могла пройти');
+        expect(store.pendingSpin?.id, 'spin-1');
 
-      api.onSpin = null;
-      await c.spin();
+        api.onSpin = null;
+        await c.spin();
 
-      expect(api.spinCalls.last, ('spin-1', 10));
-      expect(store.pendingSpin, isNull);
-      expect(ready().hasPending, isFalse);
-      expect(ready().balance, 990);
-    });
+        expect(api.spinCalls.last, ('spin-1', 10));
+        expect(store.pendingSpin, isNull);
+        expect(ready().hasPending, isFalse);
+        expect(ready().balance, 990);
+      },
+    );
 
     test('409: id сброшен, баланс с сервера, предложение сбросить', () async {
-      api.onSpin = (_, _) => throw const ApiException(409, 'insufficient_funds', 'insufficient funds');
+      api.onSpin = (_, _) => throw const ApiException(
+        409,
+        'insufficient_funds',
+        'insufficient funds',
+      );
       api.balance = 7;
 
       await c.spin();
@@ -139,7 +157,11 @@ void main() {
     });
 
     test('400: перечитываем настройки слота, ставка подстраивается', () async {
-      api.onSpin = (_, _) => throw const ApiException(400, 'bad_request', 'bet must be one of [1 5]');
+      api.onSpin = (_, _) => throw const ApiException(
+        400,
+        'bad_request',
+        'bet must be one of [1 5]',
+      );
       api.config = testConfig(bets: [1, 5]);
 
       await c.spin();
@@ -150,7 +172,8 @@ void main() {
     });
 
     test('401: экран ошибки', () async {
-      api.onSpin = (_, _) => throw const ApiException(401, 'unauthorized', 'unauthorized');
+      api.onSpin = (_, _) =>
+          throw const ApiException(401, 'unauthorized', 'unauthorized');
       await c.spin();
       expect(c.value, isA<SlotLoadFailed>());
     });
@@ -185,44 +208,59 @@ void main() {
       expect(reels.calls, containsAllInOrder(['start', 'hurry', 'stop']));
     });
 
-    test('ставку нельзя сменить во время спина и при незавершённом спине', () async {
-      c.value = ready().copyWith(phase: SpinPhase.spinning);
-      c.setBet(50);
-      expect(ready().bet, 10);
-      c.value = ready().copyWith(phase: SpinPhase.idle, hasPending: true);
-      c.setBet(50);
-      expect(ready().bet, 10);
-      c.value = ready().copyWith(hasPending: false);
-      c.setBet(50);
-      expect(ready().bet, 50);
-    });
+    test(
+      'ставку нельзя сменить во время спина и при незавершённом спине',
+      () async {
+        c.value = ready().copyWith(phase: SpinPhase.spinning);
+        c.setBet(50);
+        expect(ready().bet, 10);
+        c.value = ready().copyWith(phase: SpinPhase.idle, hasPending: true);
+        c.setBet(50);
+        expect(ready().bet, 10);
+        c.value = ready().copyWith(hasPending: false);
+        c.setBet(50);
+        expect(ready().bet, 50);
+      },
+    );
 
     test('крупный выигрыш', () async {
       api.nextStops = [2, 2, 2]; // три вишни ×20 < 25
       await c.spin();
       expect(reels.bigWin, isFalse);
 
-      final big = SlotController(api: api, store: store, reels: reels, sleep: (_) async {}, bigWinMultiplier: 20);
+      final big = SlotController(
+        api: api,
+        store: store,
+        reels: reels,
+        sleep: (_) async {},
+        bigWinMultiplier: 20,
+      );
       await big.load();
       await big.spin();
       expect(reels.bigWin, isTrue);
     });
   });
 
-  test('перезапуск посреди спина: результат доигрывается с тем же id', () async {
-    api.nextStops = [0, 0, 0];
-    api.settle('lost', 10); // сервер провёл спин, ответ потерялся
-    store.pendingSpin = const PendingSpin(id: 'lost', bet: 10);
+  test(
+    'перезапуск посреди спина: результат доигрывается с тем же id',
+    () async {
+      api.nextStops = [0, 0, 0];
+      api.settle('lost', 10); // сервер провёл спин, ответ потерялся
+      store.pendingSpin = const PendingSpin(id: 'lost', bet: 10);
 
-    await c.load();
+      await c.load();
 
-    expect(api.spinCalls, [('lost', 10)]);
-    expect(reels.stoppedAt, [0, 0, 0]);
-    expect(states.whereType<SlotReady>().map((s) => s.notice?.kind), contains(NoticeKind.recovered));
-    expect(ready().balance, 1090);
-    expect(ready().lastWin, 100);
-    expect(store.pendingSpin, isNull);
-  });
+      expect(api.spinCalls, [('lost', 10)]);
+      expect(reels.stoppedAt, [0, 0, 0]);
+      expect(
+        states.whereType<SlotReady>().map((s) => s.notice?.kind),
+        contains(NoticeKind.recovered),
+      );
+      expect(ready().balance, 1090);
+      expect(ready().lastWin, 100);
+      expect(store.pendingSpin, isNull);
+    },
+  );
 
   test('без средств спин не начинается', () async {
     api.balance = 5;
@@ -235,7 +273,12 @@ void main() {
   });
 
   test('ошибка загрузки', () async {
-    final failing = SlotController(api: _FailingApi(), store: store, reels: reels, sleep: (_) async {});
+    final failing = SlotController(
+      api: _FailingApi(),
+      store: store,
+      reels: reels,
+      sleep: (_) async {},
+    );
     await failing.load();
     expect(failing.value, isA<SlotLoadFailed>());
   });

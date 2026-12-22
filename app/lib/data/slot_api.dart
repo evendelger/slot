@@ -22,19 +22,24 @@ final class HttpSlotApi implements SlotApi {
   final ApiClient _client;
 
   @override
-  Future<SlotConfig> getSlot() async => SlotConfig.fromJson(_object(await _client.get('/api/slot')));
+  Future<SlotConfig> getSlot() async =>
+      SlotConfig.fromJson(_object(await _client.get('/api/slot')));
 
   @override
   Future<int> getWallet() async => _balance(await _client.get('/api/wallet'));
 
   @override
-  Future<int> resetWallet() async => _balance(await _client.post('/api/wallet/reset'));
+  Future<int> resetWallet() async =>
+      _balance(await _client.post('/api/wallet/reset'));
 
   @override
-  Future<SpinResult> spin(String id, int bet) async =>
-      SpinResult.fromJson(_object(await _client.post('/api/spins', {'id': id, 'bet': bet})));
+  Future<SpinResult> spin(String id, int bet) async => SpinResult.fromJson(
+    _object(await _client.post('/api/spins', {'id': id, 'bet': bet})),
+  );
 
-  static int _balance(Object? data) => (_object(data)['balance']! as num).toInt();
+  static int _balance(Object? data) =>
+      (_object(data)['balance']! as num).toInt();
 
-  static Map<String, Object?> _object(Object? data) => (data! as Map).cast<String, Object?>();
+  static Map<String, Object?> _object(Object? data) =>
+      (data! as Map).cast<String, Object?>();
 }

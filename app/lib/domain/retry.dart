@@ -11,7 +11,11 @@ Future<void> realSleep(Duration d) => Future<void>.delayed(d);
 Future<T> retry<T>(
   Future<T> Function() action, {
   required bool Function(Object error) retryIf,
-  List<Duration> delays = const [Duration(milliseconds: 500), Duration(seconds: 1), Duration(seconds: 2)],
+  List<Duration> delays = const [
+    Duration(milliseconds: 500),
+    Duration(seconds: 1),
+    Duration(seconds: 2),
+  ],
   void Function(int attempt, Object error)? onRetry,
   Sleep sleep = realSleep,
 }) async {

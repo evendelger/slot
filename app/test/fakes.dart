@@ -24,7 +24,8 @@ SlotConfig testConfig({List<int> bets = const [1, 5, 10, 50]}) => SlotConfig(
 
 /// Сервер в памяти: считает исход по [config], как Go-сервер.
 class FakeApi implements SlotApi {
-  FakeApi({SlotConfig? config, this.balance = 1000}) : config = config ?? testConfig();
+  FakeApi({SlotConfig? config, this.balance = 1000})
+    : config = config ?? testConfig();
 
   SlotConfig config;
   int balance;
@@ -60,16 +61,27 @@ class FakeApi implements SlotApi {
 
   /// Провести спин, как сервер: повтор id возвращает сохранённый результат.
   SpinResult settle(String id, int bet) => _results.putIfAbsent(id, () {
-    final symbols = [for (var i = 0; i < nextStops.length; i++) config.strips[i][nextStops[i]]];
+    final symbols = [
+      for (var i = 0; i < nextStops.length; i++) config.strips[i][nextStops[i]],
+    ];
     final mult = _multiplier(symbols);
     balance += bet * (mult - 1);
-    return SpinResult(id: id, bet: bet, stops: nextStops, symbols: symbols, win: bet * mult, balance: balance);
+    return SpinResult(
+      id: id,
+      bet: bet,
+      stops: nextStops,
+      symbols: symbols,
+      win: bet * mult,
+      balance: balance,
+    );
   });
 
   int _multiplier(List<SlotSymbol> symbols) {
     final reels = config.winningReels(symbols);
     if (reels == 0) return 0;
-    return config.paytable.firstWhere((p) => p.symbol == symbols.first && p.count == reels).multiplier;
+    return config.paytable
+        .firstWhere((p) => p.symbol == symbols.first && p.count == reels)
+        .multiplier;
   }
 }
 

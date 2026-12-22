@@ -14,11 +14,19 @@ import 'ui/slot_screen.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  unawaited(SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]));
+  unawaited(
+    SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]),
+  );
 
   final config = AppConfig.fromEnvironment();
   final store = await PrefsLocalStore.open();
-  final api = HttpSlotApi(ApiClient(baseUrl: config.apiUrl, token: config.appToken, clientId: store.clientId));
+  final api = HttpSlotApi(
+    ApiClient(
+      baseUrl: config.apiUrl,
+      token: config.appToken,
+      clientId: store.clientId,
+    ),
+  );
   final game = SlotGame();
   final controller = SlotController(api: api, store: store, reels: game);
 
@@ -37,7 +45,10 @@ class SlotApp extends StatelessWidget {
     title: 'Slot',
     debugShowCheckedModeBanner: false,
     theme: ThemeData(
-      colorScheme: ColorScheme.fromSeed(seedColor: Palette.gold, brightness: Brightness.dark),
+      colorScheme: ColorScheme.fromSeed(
+        seedColor: Palette.gold,
+        brightness: Brightness.dark,
+      ),
     ),
     home: SlotScreen(controller: controller, game: game),
   );

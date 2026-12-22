@@ -111,21 +111,34 @@ class ReelMotion {
   /// Future завершается, когда барабан встал.
   Future<void> stopAt(int stop, {double delay = 0, int? brakeCells}) {
     assert(stop >= 0 && stop < _length);
-    return _requestBrake(_BrakeRequest(stop: stop, delay: delay, cells: brakeCells ?? this.brakeCells, splice: true));
+    return _requestBrake(
+      _BrakeRequest(
+        stop: stop,
+        delay: delay,
+        cells: brakeCells ?? this.brakeCells,
+        splice: true,
+      ),
+    );
   }
 
   /// Остановиться на ближайшей ячейке, без подклейки.
-  Future<void> abort() => _requestBrake(const _BrakeRequest(stop: null, delay: 0, cells: 1, splice: false));
+  Future<void> abort() => _requestBrake(
+    const _BrakeRequest(stop: null, delay: 0, cells: 1, splice: false),
+  );
 
   /// Сократить ожидание до торможения: кнопка STOP.
   void hurry({double delay = 0}) {
-    if (_request case final r?) _request = r.copyWith(delay: min(r.delay, delay));
+    if (_request case final r?) {
+      _request = r.copyWith(delay: min(r.delay, delay));
+    }
   }
 
   Future<void> _requestBrake(_BrakeRequest request) {
     if (_phase == ReelPhase.idle) {
       // Не крутится: abort уже выполнен, а stopAt на месте — тоже.
-      if (request.stop == null || request.stop == restingIndex) return Future.value();
+      if (request.stop == null || request.stop == restingIndex) {
+        return Future.value();
+      }
       start();
     }
     final landed = _landed ??= Completer<void>();
@@ -156,9 +169,16 @@ class ReelMotion {
     final u = t / accelDuration;
     // Скорость по smoothstep: v = vMax·(3u² − 2u³), путь — её интеграл.
     // Замах — sin²: в начале и в конце его скорость нулевая, рывка нет.
-    final wind = t < windUpDuration ? windUp * pow(sin(pi * t / windUpDuration), 2) : 0.0;
-    final windSpeed = t < windUpDuration ? windUp * pi / windUpDuration * sin(2 * pi * t / windUpDuration) : 0.0;
-    _travel = _phaseTravel + maxSpeed * accelDuration * (u * u * u - u * u * u * u / 2) - wind;
+    final wind = t < windUpDuration
+        ? windUp * pow(sin(pi * t / windUpDuration), 2)
+        : 0.0;
+    final windSpeed = t < windUpDuration
+        ? windUp * pi / windUpDuration * sin(2 * pi * t / windUpDuration)
+        : 0.0;
+    _travel =
+        _phaseTravel +
+        maxSpeed * accelDuration * (u * u * u - u * u * u * u / 2) -
+        wind;
     _velocity = maxSpeed * (3 * u * u - 2 * u * u * u) - windSpeed;
     if (t >= accelDuration) {
       _phase = ReelPhase.spinning;
@@ -246,7 +266,12 @@ class ReelMotion {
 }
 
 final class _BrakeRequest {
-  const _BrakeRequest({required this.stop, required this.delay, required this.cells, required this.splice});
+  const _BrakeRequest({
+    required this.stop,
+    required this.delay,
+    required this.cells,
+    required this.splice,
+  });
 
   /// null — встать на ближайшей ячейке.
   final int? stop;
@@ -254,6 +279,10 @@ final class _BrakeRequest {
   final int cells;
   final bool splice;
 
-  _BrakeRequest copyWith({double? delay}) =>
-      _BrakeRequest(stop: stop, delay: delay ?? this.delay, cells: cells, splice: splice);
+  _BrakeRequest copyWith({double? delay}) => _BrakeRequest(
+    stop: stop,
+    delay: delay ?? this.delay,
+    cells: cells,
+    splice: splice,
+  );
 }

@@ -37,7 +37,12 @@ final class SymbolAtlas {
         ..translate(x, cell)
         ..saveLayer(
           const Rect.fromLTWH(0, 0, cell, cell),
-          Paint()..imageFilter = ui.ImageFilter.blur(sigmaX: 1, sigmaY: 14, tileMode: TileMode.decal),
+          Paint()
+            ..imageFilter = ui.ImageFilter.blur(
+              sigmaX: 1,
+              sigmaY: 14,
+              tileMode: TileMode.decal,
+            ),
         )
         ..translate(cell / 2, cell / 2)
         ..scale(1, 1.15)
@@ -48,13 +53,27 @@ final class SymbolAtlas {
         ..restore();
     }
     final picture = recorder.endRecording();
-    final image = await picture.toImage((cell * SlotSymbol.values.length).toInt(), (cell * 2).toInt());
+    final image = await picture.toImage(
+      (cell * SlotSymbol.values.length).toInt(),
+      (cell * 2).toInt(),
+    );
     picture.dispose();
     return SymbolAtlas._(image);
   }
 
-  void render(Canvas canvas, SlotSymbol symbol, Rect dst, {bool blurred = false, Paint? paint}) {
-    final src = Rect.fromLTWH(symbol.index * cell, blurred ? cell : 0, cell, cell);
+  void render(
+    Canvas canvas,
+    SlotSymbol symbol,
+    Rect dst, {
+    bool blurred = false,
+    Paint? paint,
+  }) {
+    final src = Rect.fromLTWH(
+      symbol.index * cell,
+      blurred ? cell : 0,
+      cell,
+      cell,
+    );
     canvas.drawImageRect(image, src, dst, paint ?? _paint);
   }
 

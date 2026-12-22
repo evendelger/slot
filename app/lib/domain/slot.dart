@@ -25,10 +25,17 @@ enum SlotSymbol {
 /// Строка таблицы выплат: [count] символов [symbol] подряд с первого
 /// барабана платят [multiplier] ставок.
 final class Pay {
-  const Pay({required this.symbol, required this.count, required this.multiplier});
+  const Pay({
+    required this.symbol,
+    required this.count,
+    required this.multiplier,
+  });
 
-  factory Pay.fromJson(Map<String, Object?> json) =>
-      Pay(symbol: SlotSymbol.parse(json['symbol']), count: _int(json['count']), multiplier: _int(json['multiplier']));
+  factory Pay.fromJson(Map<String, Object?> json) => Pay(
+    symbol: SlotSymbol.parse(json['symbol']),
+    count: _int(json['count']),
+    multiplier: _int(json['multiplier']),
+  );
 
   final SlotSymbol symbol;
   final int count;
@@ -37,11 +44,16 @@ final class Pay {
 
 /// Описание слота из `GET /api/slot`.
 final class SlotConfig {
-  const SlotConfig({required this.strips, required this.paytable, required this.bets});
+  const SlotConfig({
+    required this.strips,
+    required this.paytable,
+    required this.bets,
+  });
 
   factory SlotConfig.fromJson(Map<String, Object?> json) {
     final strips = [
-      for (final strip in _list(json['strips'])) [for (final s in _list(strip)) SlotSymbol.parse(s)],
+      for (final strip in _list(json['strips']))
+        [for (final s in _list(strip)) SlotSymbol.parse(s)],
     ];
     final bets = [for (final b in _list(json['bets'])) _int(b)];
     if (strips.isEmpty || strips.any((s) => s.isEmpty) || bets.isEmpty) {
@@ -49,7 +61,9 @@ final class SlotConfig {
     }
     return SlotConfig(
       strips: strips,
-      paytable: [for (final p in _list(json['paytable'])) Pay.fromJson(_map(p))],
+      paytable: [
+        for (final p in _list(json['paytable'])) Pay.fromJson(_map(p)),
+      ],
       bets: bets,
     );
   }
@@ -64,10 +78,16 @@ final class SlotConfig {
   /// Совпадают ли ленты с результатом спина. Если нет, сервер сменил
   /// ленты, и барабаны встали бы не на те символы.
   bool matches(SpinResult r) {
-    if (r.stops.length != strips.length || r.symbols.length != strips.length) return false;
+    if (r.stops.length != strips.length || r.symbols.length != strips.length) {
+      return false;
+    }
     for (var i = 0; i < strips.length; i++) {
       final stop = r.stops[i];
-      if (stop < 0 || stop >= strips[i].length || strips[i][stop] != r.symbols[i]) return false;
+      if (stop < 0 ||
+          stop >= strips[i].length ||
+          strips[i][stop] != r.symbols[i]) {
+        return false;
+      }
     }
     return true;
   }
@@ -83,7 +103,9 @@ final class SlotConfig {
     }
     Pay? best;
     for (final p in paytable) {
-      if (p.symbol == symbols[0] && p.count <= run && (best == null || p.multiplier > best.multiplier)) {
+      if (p.symbol == symbols[0] &&
+          p.count <= run &&
+          (best == null || p.multiplier > best.multiplier)) {
         best = p;
       }
     }
@@ -132,7 +154,10 @@ int _int(Object? v) => switch (v) {
   _ => throw FormatException('expected integer, got $v'),
 };
 
-List<Object?> _list(Object? v) => v is List ? v.cast<Object?>() : throw FormatException('expected list, got $v');
+List<Object?> _list(Object? v) => v is List
+    ? v.cast<Object?>()
+    : throw FormatException('expected list, got $v');
 
-Map<String, Object?> _map(Object? v) =>
-    v is Map ? v.cast<String, Object?>() : throw FormatException('expected object, got $v');
+Map<String, Object?> _map(Object? v) => v is Map
+    ? v.cast<String, Object?>()
+    : throw FormatException('expected object, got $v');

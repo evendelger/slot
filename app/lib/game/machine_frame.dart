@@ -8,14 +8,21 @@ import 'package:flame/components.dart';
 class MachineFrame extends PositionComponent {
   MachineFrame({required Vector2 size, required this.windows, super.priority})
     : _body = Paint()
-        ..shader = Gradient.linear(Offset.zero, Offset(0, size.y), [const Color(0xFF3A2A14), const Color(0xFF1A1208)]),
+        ..shader = Gradient.linear(Offset.zero, Offset(0, size.y), [
+          const Color(0xFF3A2A14),
+          const Color(0xFF1A1208),
+        ]),
       _border = Paint()
         ..style = PaintingStyle.stroke
         ..strokeWidth = 4
         ..shader = Gradient.linear(
           Offset.zero,
           Offset(size.x, size.y),
-          [const Color(0xFFF7E08A), const Color(0xFFD4A843), const Color(0xFF8A6418)],
+          [
+            const Color(0xFFF7E08A),
+            const Color(0xFFD4A843),
+            const Color(0xFF8A6418),
+          ],
           [0, 0.5, 1],
         ),
       super(size: size);
@@ -28,12 +35,18 @@ class MachineFrame extends PositionComponent {
 
   @override
   void render(Canvas canvas) {
-    final body = RRect.fromRectAndRadius(size.toRect().deflate(2), const Radius.circular(26));
+    final body = RRect.fromRectAndRadius(
+      size.toRect().deflate(2),
+      const Radius.circular(26),
+    );
     canvas
       ..drawRRect(body, _body)
       ..drawRRect(body, _border);
     for (final w in windows) {
-      canvas.drawRRect(RRect.fromRectAndRadius(w, const Radius.circular(10)), _cream);
+      canvas.drawRRect(
+        RRect.fromRectAndRadius(w, const Radius.circular(10)),
+        _cream,
+      );
     }
   }
 }
@@ -44,8 +57,19 @@ class ReelShade extends Component {
   ReelShade({required List<Rect> windows, super.priority})
     : _bands = [
         for (final w in windows) ...[
-          _band(Rect.fromLTWH(w.left, w.top, w.width, w.height * 0.22), down: true),
-          _band(Rect.fromLTWH(w.left, w.bottom - w.height * 0.22, w.width, w.height * 0.22), down: false),
+          _band(
+            Rect.fromLTWH(w.left, w.top, w.width, w.height * 0.22),
+            down: true,
+          ),
+          _band(
+            Rect.fromLTWH(
+              w.left,
+              w.bottom - w.height * 0.22,
+              w.width,
+              w.height * 0.22,
+            ),
+            down: false,
+          ),
         ],
       ];
 
@@ -54,10 +78,11 @@ class ReelShade extends Component {
   static (Rect, Paint) _band(Rect r, {required bool down}) => (
     r,
     Paint()
-      ..shader = Gradient.linear(down ? r.topLeft : r.bottomLeft, down ? r.bottomLeft : r.topLeft, [
-        const Color(0x88000000),
-        const Color(0x00000000),
-      ]),
+      ..shader = Gradient.linear(
+        down ? r.topLeft : r.bottomLeft,
+        down ? r.bottomLeft : r.topLeft,
+        [const Color(0x88000000), const Color(0x00000000)],
+      ),
   );
 
   @override
@@ -70,7 +95,12 @@ class ReelShade extends Component {
 
 /// Линия выплат через центр окон и стрелки по краям. При выигрыше светится.
 class Payline extends Component {
-  Payline({required this.lineY, required this.left, required this.right, super.priority});
+  Payline({
+    required this.lineY,
+    required this.left,
+    required this.right,
+    super.priority,
+  });
 
   final double lineY;
   final double left;

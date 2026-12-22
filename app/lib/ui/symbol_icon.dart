@@ -13,7 +13,10 @@ class SymbolIcon extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Semantics(
     label: symbol.name,
-    child: CustomPaint(size: Size.square(size), painter: _SymbolPainter(symbol)),
+    child: CustomPaint(
+      size: Size.square(size),
+      painter: _SymbolPainter(symbol),
+    ),
   );
 }
 
@@ -23,7 +26,8 @@ class _SymbolPainter extends CustomPainter {
   final SlotSymbol symbol;
 
   @override
-  void paint(Canvas canvas, Size size) => paintSymbol(canvas, symbol, size.shortestSide);
+  void paint(Canvas canvas, Size size) =>
+      paintSymbol(canvas, symbol, size.shortestSide);
 
   @override
   bool shouldRepaint(_SymbolPainter old) => old.symbol != symbol;

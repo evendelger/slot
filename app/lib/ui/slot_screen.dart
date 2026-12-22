@@ -40,7 +40,10 @@ class _SlotScreenState extends State<SlotScreen> {
           valueListenable: widget.controller,
           builder: (context, state, _) => switch (state) {
             SlotLoading() => const _Loading(),
-            SlotLoadFailed(:final error) => _LoadFailed(error: error, onRetry: widget.controller.load),
+            SlotLoadFailed(:final error) => _LoadFailed(
+              error: error,
+              onRetry: widget.controller.load,
+            ),
             final SlotReady s => _table(context, s),
           },
         ),
@@ -53,8 +56,12 @@ class _SlotScreenState extends State<SlotScreen> {
     final spinning = s.phase == SpinPhase.spinning;
     // Кредиты кончились, а сервер об этом ещё не сказал: показываем сами.
     final broke = !s.hasPending && s.balance < s.config.bets.first;
-    final notice = s.notice ?? (broke && !spinning ? const Notice(NoticeKind.noFunds) : null);
-    final VoidCallback? onSpin = spinning ? c.quickStop : (s.canSpin ? c.spin : null);
+    final notice =
+        s.notice ??
+        (broke && !spinning ? const Notice(NoticeKind.noFunds) : null);
+    final VoidCallback? onSpin = spinning
+        ? c.quickStop
+        : (s.canSpin ? c.spin : null);
 
     return CallbackShortcuts(
       bindings: {
@@ -78,11 +85,19 @@ class _SlotScreenState extends State<SlotScreen> {
                   const SizedBox(height: 8),
                   Expanded(
                     child: Center(
-                      child: AspectRatio(aspectRatio: SlotGame.worldSize.x / SlotGame.worldSize.y, child: _gameView),
+                      child: AspectRatio(
+                        aspectRatio:
+                            SlotGame.worldSize.x / SlotGame.worldSize.y,
+                        child: _gameView,
+                      ),
                     ),
                   ),
                   WinLine(state: s, bigWinMultiplier: c.bigWinMultiplier),
-                  NoticeBanner(notice: notice, onReset: c.resetBalance, onDismiss: c.dismissNotice),
+                  NoticeBanner(
+                    notice: notice,
+                    onReset: c.resetBalance,
+                    onDismiss: c.dismissNotice,
+                  ),
                   const SizedBox(height: 12),
                   BetSelector(
                     bets: s.config.bets,
@@ -113,7 +128,10 @@ class _Loading extends StatelessWidget {
       children: [
         CircularProgressIndicator(color: Palette.gold),
         SizedBox(height: 16),
-        Text('Подключаемся к серверу…', style: TextStyle(color: Palette.textDim)),
+        Text(
+          'Подключаемся к серверу…',
+          style: TextStyle(color: Palette.textDim),
+        ),
       ],
     ),
   );
@@ -132,7 +150,10 @@ class _LoadFailed extends StatelessWidget {
         'Неверный APP_TOKEN',
         'Проверьте --dart-define=APP_TOKEN: он должен совпадать с сервером.',
       ),
-      NetworkException() => ('Сервер недоступен', 'Запущен ли сервер и верен ли --dart-define=API_URL?'),
+      NetworkException() => (
+        'Сервер недоступен',
+        'Запущен ли сервер и верен ли --dart-define=API_URL?',
+      ),
       _ => ('Не удалось загрузить слот', '$error'),
     };
     return Center(
@@ -145,7 +166,11 @@ class _LoadFailed extends StatelessWidget {
             const SizedBox(height: 16),
             Text(
               title,
-              style: const TextStyle(color: Palette.text, fontSize: 20, fontWeight: FontWeight.w700),
+              style: const TextStyle(
+                color: Palette.text,
+                fontSize: 20,
+                fontWeight: FontWeight.w700,
+              ),
             ),
             const SizedBox(height: 8),
             Text(

@@ -71,7 +71,10 @@ class ReelComponent extends PositionComponent {
       final pulse = 0.5 + 0.5 * sin(_time * 6);
       _glowPaint.color = Color.fromRGBO(255, 214, 90, 0.25 + 0.3 * pulse);
       canvas.drawRRect(
-        RRect.fromRectAndRadius(Rect.fromLTWH(4, center * cellH + 4, size.x - 8, cellH - 8), const Radius.circular(12)),
+        RRect.fromRectAndRadius(
+          Rect.fromLTWH(4, center * cellH + 4, size.x - 8, cellH - 8),
+          const Radius.circular(12),
+        ),
         _glowPaint,
       );
     }
@@ -86,7 +89,11 @@ class ReelComponent extends PositionComponent {
       if (highlighted && resting && k == p.round()) {
         s *= 1 + 0.06 * (1 + sin(_time * 6)); // пульс до 1,12
       }
-      final dst = Rect.fromCenter(center: Offset(size.x / 2, top + cellH / 2), width: s, height: s);
+      final dst = Rect.fromCenter(
+        center: Offset(size.x / 2, top + cellH / 2),
+        width: s,
+        height: s,
+      );
       atlas.render(canvas, symbol, dst, blurred: blurred);
     }
     canvas.restore();
@@ -94,7 +101,13 @@ class ReelComponent extends PositionComponent {
     if (anticipating) {
       final pulse = 0.5 + 0.5 * sin(_time * 14);
       _framePaint.color = Color.fromRGBO(255, 200, 60, 0.5 + 0.5 * pulse);
-      canvas.drawRRect(RRect.fromRectAndRadius(size.toRect().deflate(2.5), const Radius.circular(10)), _framePaint);
+      canvas.drawRRect(
+        RRect.fromRectAndRadius(
+          size.toRect().deflate(2.5),
+          const Radius.circular(10),
+        ),
+        _framePaint,
+      );
     }
   }
 }

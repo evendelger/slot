@@ -5,7 +5,11 @@ import 'palette.dart';
 import 'symbol_icon.dart';
 
 /// Таблица выплат с сервера, с суммами для текущей ставки.
-Future<void> showPaytable(BuildContext context, SlotConfig config, int bet) => showModalBottomSheet<void>(
+Future<void> showPaytable(
+  BuildContext context,
+  SlotConfig config,
+  int bet,
+) => showModalBottomSheet<void>(
   context: context,
   backgroundColor: Palette.bgBottom,
   showDragHandle: true,
@@ -31,15 +35,25 @@ Future<void> showPaytable(BuildContext context, SlotConfig config, int bet) => s
               child: Row(
                 children: [
                   for (var i = 0; i < config.strips.length; i++)
-                    Opacity(opacity: i < p.count ? 1 : 0.15, child: SymbolIcon(p.symbol, size: 36)),
+                    Opacity(
+                      opacity: i < p.count ? 1 : 0.15,
+                      child: SymbolIcon(p.symbol, size: 36),
+                    ),
                   const Spacer(),
-                  Text('×${p.multiplier}', style: const TextStyle(color: Palette.textDim)),
+                  Text(
+                    '×${p.multiplier}',
+                    style: const TextStyle(color: Palette.textDim),
+                  ),
                   SizedBox(
                     width: 88,
                     child: Text(
                       formatCredits(p.multiplier * bet),
                       textAlign: TextAlign.right,
-                      style: const TextStyle(color: Palette.goldLight, fontWeight: FontWeight.w700, fontSize: 18),
+                      style: const TextStyle(
+                        color: Palette.goldLight,
+                        fontWeight: FontWeight.w700,
+                        fontSize: 18,
+                      ),
                     ),
                   ),
                 ],

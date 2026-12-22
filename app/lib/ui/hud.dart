@@ -27,13 +27,20 @@ class AnimatedCount extends StatelessWidget {
     tween: Tween(begin: from?.toDouble(), end: value.toDouble()),
     duration: duration,
     curve: Curves.easeOutCubic,
-    builder: (context, v, _) =>
-        Text(formatCredits(v.round()), style: style.copyWith(fontFeatures: const [FontFeature.tabularFigures()])),
+    builder: (context, v, _) => Text(
+      formatCredits(v.round()),
+      style: style.copyWith(fontFeatures: const [FontFeature.tabularFigures()]),
+    ),
   );
 }
 
 class BalanceBar extends StatelessWidget {
-  const BalanceBar({super.key, required this.balance, required this.onPaytable, required this.onReset});
+  const BalanceBar({
+    super.key,
+    required this.balance,
+    required this.onPaytable,
+    required this.onReset,
+  });
 
   final int balance;
   final VoidCallback onPaytable;
@@ -50,7 +57,11 @@ class BalanceBar extends StatelessWidget {
         label: 'Баланс',
         child: AnimatedCount(
           balance,
-          style: const TextStyle(color: Palette.text, fontSize: 26, fontWeight: FontWeight.w700),
+          style: const TextStyle(
+            color: Palette.text,
+            fontSize: 26,
+            fontWeight: FontWeight.w700,
+          ),
         ),
       ),
       const Spacer(),
@@ -88,7 +99,11 @@ class _Coin extends StatelessWidget {
 
 /// Строка под барабанами: выигрыш последнего спина.
 class WinLine extends StatelessWidget {
-  const WinLine({super.key, required this.state, required this.bigWinMultiplier});
+  const WinLine({
+    super.key,
+    required this.state,
+    required this.bigWinMultiplier,
+  });
 
   final SlotReady state;
   final int bigWinMultiplier;
@@ -118,7 +133,11 @@ class WinLine extends StatelessWidget {
             win,
             from: 0,
             duration: Duration(milliseconds: ms),
-            style: const TextStyle(color: Palette.goldLight, fontSize: 30, fontWeight: FontWeight.w800),
+            style: const TextStyle(
+              color: Palette.goldLight,
+              fontSize: 30,
+              fontWeight: FontWeight.w800,
+            ),
           ),
         ],
       );
@@ -136,7 +155,10 @@ class WinLine extends StatelessWidget {
       // scaleDown: метрики шрифтов на iOS и Web разные, строка не должна вылезать.
       child: FittedBox(
         fit: BoxFit.scaleDown,
-        child: AnimatedSwitcher(duration: const Duration(milliseconds: 200), child: child),
+        child: AnimatedSwitcher(
+          duration: const Duration(milliseconds: 200),
+          child: child,
+        ),
       ),
     );
   }
@@ -161,7 +183,14 @@ class BetSelector extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Column(
     children: [
-      const Text('СТАВКА', style: TextStyle(color: Palette.textDim, fontSize: 12, letterSpacing: 2)),
+      const Text(
+        'СТАВКА',
+        style: TextStyle(
+          color: Palette.textDim,
+          fontSize: 12,
+          letterSpacing: 2,
+        ),
+      ),
       const SizedBox(height: 8),
       Wrap(
         spacing: 10,
@@ -181,7 +210,12 @@ class BetSelector extends StatelessWidget {
 }
 
 class _BetChip extends StatelessWidget {
-  const _BetChip({required this.value, required this.selected, required this.affordable, required this.onTap});
+  const _BetChip({
+    required this.value,
+    required this.selected,
+    required this.affordable,
+    required this.onTap,
+  });
 
   final int value;
   final bool selected;
@@ -204,9 +238,15 @@ class _BetChip extends StatelessWidget {
           alignment: Alignment.center,
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(22),
-            gradient: selected ? const LinearGradient(colors: [Palette.goldLight, Palette.gold]) : null,
+            gradient: selected
+                ? const LinearGradient(
+                    colors: [Palette.goldLight, Palette.gold],
+                  )
+                : null,
             color: selected ? null : Palette.panel,
-            border: Border.all(color: selected ? Palette.goldLight : const Color(0x33FFFFFF)),
+            border: Border.all(
+              color: selected ? Palette.goldLight : const Color(0x33FFFFFF),
+            ),
           ),
           child: Text(
             formatCredits(value),
@@ -224,7 +264,11 @@ class _BetChip extends StatelessWidget {
 
 /// Круглая кнопка: SPIN, а во время вращения — STOP.
 class SpinButton extends StatefulWidget {
-  const SpinButton({super.key, required this.spinning, required this.onPressed});
+  const SpinButton({
+    super.key,
+    required this.spinning,
+    required this.onPressed,
+  });
 
   final bool spinning;
 
@@ -241,7 +285,9 @@ class _SpinButtonState extends State<SpinButton> {
   @override
   Widget build(BuildContext context) {
     final enabled = widget.onPressed != null;
-    final colors = enabled ? const [Palette.spinA, Palette.spinB] : const [Color(0xFF5A5A6A), Color(0xFF3A3A48)];
+    final colors = enabled
+        ? const [Palette.spinA, Palette.spinB]
+        : const [Color(0xFF5A5A6A), Color(0xFF3A3A48)];
     return Semantics(
       button: true,
       enabled: enabled,
@@ -260,9 +306,21 @@ class _SpinButtonState extends State<SpinButton> {
             alignment: Alignment.center,
             decoration: BoxDecoration(
               shape: BoxShape.circle,
-              gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: colors),
+              gradient: LinearGradient(
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+                colors: colors,
+              ),
               border: Border.all(color: const Color(0x55FFFFFF), width: 2),
-              boxShadow: enabled ? const [BoxShadow(color: Color(0x88E8364F), blurRadius: 24, spreadRadius: 2)] : null,
+              boxShadow: enabled
+                  ? const [
+                      BoxShadow(
+                        color: Color(0x88E8364F),
+                        blurRadius: 24,
+                        spreadRadius: 2,
+                      ),
+                    ]
+                  : null,
             ),
             child: Text(
               widget.spinning ? 'STOP' : 'SPIN',
@@ -282,7 +340,12 @@ class _SpinButtonState extends State<SpinButton> {
 
 /// Плашка о сети, ошибках и нехватке средств.
 class NoticeBanner extends StatelessWidget {
-  const NoticeBanner({super.key, required this.notice, required this.onReset, required this.onDismiss});
+  const NoticeBanner({
+    super.key,
+    required this.notice,
+    required this.onReset,
+    required this.onDismiss,
+  });
 
   final Notice? notice;
   final VoidCallback onReset;
@@ -296,7 +359,9 @@ class NoticeBanner extends StatelessWidget {
       height: 64,
       child: AnimatedSwitcher(
         duration: const Duration(milliseconds: 200),
-        child: n == null ? const SizedBox.expand(key: ValueKey('none')) : _card(n),
+        child: n == null
+            ? const SizedBox.expand(key: ValueKey('none'))
+            : _card(n),
       ),
     );
   }
@@ -304,7 +369,10 @@ class NoticeBanner extends StatelessWidget {
   Widget _card(Notice n) {
     final (Widget icon, String text, Widget? action) = switch (n.kind) {
       NoticeKind.retrying => (
-        const SizedBox.square(dimension: 18, child: CircularProgressIndicator(strokeWidth: 2)),
+        const SizedBox.square(
+          dimension: 18,
+          child: CircularProgressIndicator(strokeWidth: 2),
+        ),
         'Нет связи, повторяем…',
         null,
       ),
@@ -323,13 +391,20 @@ class NoticeBanner extends StatelessWidget {
         'Показываем незавершённый спин',
         _close(),
       ),
-      NoticeKind.error => (const Icon(Icons.error_outline, color: Palette.spinB), n.message, _close()),
+      NoticeKind.error => (
+        const Icon(Icons.error_outline, color: Palette.spinB),
+        n.message,
+        _close(),
+      ),
     };
     return Container(
       key: ValueKey(n.kind),
       width: double.infinity,
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-      decoration: BoxDecoration(color: Palette.panel, borderRadius: BorderRadius.circular(14)),
+      decoration: BoxDecoration(
+        color: Palette.panel,
+        borderRadius: BorderRadius.circular(14),
+      ),
       child: Row(
         children: [
           icon,

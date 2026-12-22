@@ -16,7 +16,10 @@ final class PendingSpin {
     if (raw == null) return null;
     try {
       final json = jsonDecode(raw) as Map<String, Object?>;
-      return PendingSpin(id: json['id']! as String, bet: (json['bet']! as num).toInt());
+      return PendingSpin(
+        id: json['id']! as String,
+        bet: (json['bet']! as num).toInt(),
+      );
     } on Object {
       return null; // битая запись не должна ломать запуск
     }
@@ -44,7 +47,9 @@ final class PrefsLocalStore implements LocalStore {
 
   static Future<PrefsLocalStore> open() async {
     final prefs = await SharedPreferencesWithCache.create(
-      cacheOptions: const SharedPreferencesWithCacheOptions(allowList: {_clientIdKey, _pendingKey}),
+      cacheOptions: const SharedPreferencesWithCacheOptions(
+        allowList: {_clientIdKey, _pendingKey},
+      ),
     );
     var clientId = prefs.getString(_clientIdKey);
     if (clientId == null) {
@@ -60,10 +65,12 @@ final class PrefsLocalStore implements LocalStore {
   final String clientId;
 
   @override
-  PendingSpin? get pendingSpin => PendingSpin.tryParse(_prefs.getString(_pendingKey));
+  PendingSpin? get pendingSpin =>
+      PendingSpin.tryParse(_prefs.getString(_pendingKey));
 
   @override
-  Future<void> savePendingSpin(PendingSpin spin) => _prefs.setString(_pendingKey, jsonEncode(spin.toJson()));
+  Future<void> savePendingSpin(PendingSpin spin) =>
+      _prefs.setString(_pendingKey, jsonEncode(spin.toJson()));
 
   @override
   Future<void> clearPendingSpin() => _prefs.remove(_pendingKey);
