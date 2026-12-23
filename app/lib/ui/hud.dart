@@ -356,6 +356,38 @@ class _SpinButtonState extends State<SpinButton> {
   }
 }
 
+/// Запуск и остановка автоигры. Во время серии — остаток и её выигрыш.
+class AutoplayButton extends StatelessWidget {
+  const AutoplayButton({
+    super.key,
+    required this.left,
+    required this.win,
+    required this.onPressed,
+  });
+
+  final int left;
+  final int win;
+
+  /// null — недоступна.
+  final VoidCallback? onPressed;
+
+  @override
+  Widget build(BuildContext context) => TextButton(
+    onPressed: onPressed,
+    child: Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Text(left > 0 ? 'СТОП $left' : 'АВТО'),
+        if (win > 0)
+          Text(
+            '+${formatCredits(win)}',
+            style: const TextStyle(color: Palette.goldLight),
+          ),
+      ],
+    ),
+  );
+}
+
 /// Плашка о сети, ошибках и нехватке средств.
 class NoticeBanner extends StatelessWidget {
   const NoticeBanner({
