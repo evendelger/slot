@@ -57,6 +57,8 @@ final class SlotReady extends SlotState {
     this.bigWin = false,
     this.spinCount = 0,
     this.hasPending = false,
+    this.autoLeft = 0,
+    this.autoWin = 0,
     this.notice,
   });
 
@@ -80,6 +82,12 @@ final class SlotReady extends SlotState {
   /// Есть спин, который сервер мог провести, а игрок ещё не видел.
   /// Тогда SPIN повторяет его, а не делает новый.
   final bool hasPending;
+
+  /// Сколько спинов осталось в автоигре, 0 — она не идёт.
+  final int autoLeft;
+
+  /// Сумма выигрышей за серию автоигры.
+  final int autoWin;
   final Notice? notice;
 
   bool get canSpin =>
@@ -96,6 +104,8 @@ final class SlotReady extends SlotState {
     bool? bigWin,
     int? spinCount,
     bool? hasPending,
+    int? autoLeft,
+    int? autoWin,
     Notice? Function()? notice,
   }) => SlotReady(
     config: config ?? this.config,
@@ -106,6 +116,8 @@ final class SlotReady extends SlotState {
     bigWin: bigWin ?? this.bigWin,
     spinCount: spinCount ?? this.spinCount,
     hasPending: hasPending ?? this.hasPending,
+    autoLeft: autoLeft ?? this.autoLeft,
+    autoWin: autoWin ?? this.autoWin,
     notice: notice != null ? notice() : this.notice,
   );
 }

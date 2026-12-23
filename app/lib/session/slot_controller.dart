@@ -33,6 +33,7 @@ class SlotController extends ValueNotifier<SlotState> {
       Duration(seconds: 2),
     ],
     this.bigWinMultiplier = 25,
+    this.autoplayPause = const Duration(milliseconds: 600),
   }) : _newId = newId ?? const Uuid().v4,
        super(const SlotLoading());
 
@@ -49,6 +50,9 @@ class SlotController extends ValueNotifier<SlotState> {
 
   /// Выигрыш от стольких ставок — «BIG WIN».
   final int bigWinMultiplier;
+
+  /// Пауза между спинами автоигры.
+  final Duration autoplayPause;
 
   /// Номер текущего спина: устаревшие продолжения не трогают состояние.
   int _seq = 0;
@@ -96,6 +100,26 @@ class SlotController extends ValueNotifier<SlotState> {
     // в пути, при запуске спин будет доигран.
     await _store.savePendingSpin(spin);
     await _play(spin, begun: true);
+  }
+
+  /// Автоигра: [count] спинов подряд с текущей ставкой.
+  Future<void> startAutoplay(int count) async {
+    if (value is! SlotReady || _ready.autoLeft > 0) return;
+    value = _ready.copyWith(autoLeft: count, autoWin: 0);
+    while (value is SlotReady && _ready.autoLeft > 0) {
+      // Серия не должна застревать на спине, который потерялся из-за сети.
+      if (_ready.hasPending) await _store.clearPendingSpin();
+      if (!_ready.canSpin) break;
+      value = _ready.copyWith(autoLeft: _ready.autoLeft - 1);
+      await spin();
+      await _sleep(autoplayPause);
+    }
+    stopAutoplay();
+  }
+
+  /// Текущий спин доигрывается, новые не начинаются.
+  void stopAutoplay() {
+    if (value is SlotReady) value = _ready.copyWith(autoLeft: 0);
   }
 
   /// Кнопка STOP: барабаны встают сразу, как только известен результат.
@@ -173,6 +197,7 @@ class SlotController extends ValueNotifier<SlotState> {
     // раскроет исход раньше барабанов.
     value = _ready.copyWith(
       balance: result.balance - result.win,
+      autoWin: _ready.autoWin + result.win,
       notice: () => recovered ? _ready.notice : null,
     );
     await _reels.stopAt(result.stops);

@@ -163,7 +163,25 @@ class _SlotScreenState extends State<SlotScreen> {
                     onSelect: c.setBet,
                   ),
                   const SizedBox(height: 16),
-                  SpinButton(spinning: spinning, onPressed: onSpin),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      const SizedBox(width: 112),
+                      SpinButton(spinning: spinning, onPressed: onSpin),
+                      SizedBox(
+                        width: 112,
+                        child: AutoplayButton(
+                          left: s.autoLeft,
+                          win: s.autoWin,
+                          onPressed: s.autoLeft > 0
+                              ? c.stopAutoplay
+                              : (spinning || !s.canSpin
+                                    ? null
+                                    : () => c.startAutoplay(10)),
+                        ),
+                      ),
+                    ],
+                  ),
                 ],
               ),
             ),

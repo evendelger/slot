@@ -223,6 +223,25 @@ void main() {
       },
     );
 
+    test('автоигра: серия спинов, у каждого свой id', () async {
+      api.nextStops = [0, 0, 0];
+      await c.startAutoplay(3);
+      expect(api.spinCalls, [('spin-1', 10), ('spin-2', 10), ('spin-3', 10)]);
+      expect(ready().autoLeft, 0);
+      expect(ready().autoWin, 300);
+      expect(ready().balance, 1270);
+    });
+
+    test('автоигру можно остановить', () async {
+      api.onSpin = (id, bet) {
+        c.stopAutoplay();
+        return api.settle(id, bet);
+      };
+      await c.startAutoplay(10);
+      expect(api.spinCalls, hasLength(1));
+      expect(ready().autoLeft, 0);
+    });
+
     test('крупный выигрыш', () async {
       api.nextStops = [2, 2, 2]; // три вишни ×20 < 25
       await c.spin();
