@@ -1,0 +1,97 @@
+name: App
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "app/**"
+      - ".github/workflows/app.yml"
+  pull_request:
+    paths:
+      - "app/**"
+      - ".github/workflows/app.yml"
+
+permissions:
+  contents: read
+
+# Новый пуш в PR отменяет старую проверку. На main у каждого запуска своя
+# группа: деплой, который ждёт подтверждения, не задерживает проверки.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event_name == 'pull_request' && github.ref || github.run_id }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    name: Check and build web
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: app
+    steps:
+      - uses: actions/checkout@v7
+
+      # Версия одна на всех: та же, что у fvm локально.
+      - name: Read Flutter version
+        id: flutter
+        run: echo "version=$(jq -r .flutter .fvmrc)" >> "$GITHUB_OUTPUT"
+
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: ${{ steps.flutter.outputs.version }}
+          channel: stable
+          cache: true
+
+      - run: flutter pub get --enforce-lockfile
+
+      - name: Format
+        run: dart format --output=none --set-exit-if-changed lib test
+
+      - name: Analyze
+        run: flutter analyze
+
+      - name: Test
+        run: flutter test
+
+      - name: Test in Chrome
+        run: flutter test --platform chrome test/web
+
+      # API_URL и APP_TOKEN — переменные репозитория, а не секреты:
+      # в веб-сборке их видит любой.
+      - name: Build web
+        env:
+          API_URL: ${{ vars.API_URL || 'http://localhost:8080' }}
+          APP_TOKEN: ${{ vars.APP_TOKEN || 'dev' }}
+          BASE_HREF: /${{ github.event.repository.name }}/
+        run: |
+          flutter build web --release \
+            --base-href "$BASE_HREF" \
+            --dart-define=API_URL="$API_URL" \
+            --dart-define=APP_TOKEN="$APP_TOKEN" \
+            --dart-define=DEMO=true
+
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: app/build/web
+
+  # Approval gate: у environment github-pages есть обязательный ревьюер
+  # (Settings → Environments). До подтверждения джоба не стартует.
+  # Выкатывается артефакт из check — тот самый, что прошёл проверки.
+  deploy:
+    name: Deploy to GitHub Pages
+    needs: check
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    concurrency:
+      group: pages
+      cancel-in-progress: false
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/deploy-pages@v5
+        id: deployment

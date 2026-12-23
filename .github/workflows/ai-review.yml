@@ -1,0 +1,75 @@
+name: AI review
+
+# pull_request, а не pull_request_target: PR из чужого форка не получит
+# ключ Gemini, ревью для него просто пропускается.
+on:
+  pull_request:
+
+permissions:
+  contents: read
+  pull-requests: write
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  review:
+    name: Gemini review
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      BASE_SHA: ${{ github.event.pull_request.base.sha }}
+      HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+    steps:
+      # Скрипт и правила — из базовой ветки. PR не может их подменить,
+      # а его код здесь не запускается: он нужен только как текст diff.
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          fetch-depth: 0
+
+      - name: Check prerequisites
+        id: ready
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: |
+          if [ -z "$GEMINI_API_KEY" ]; then
+            echo "::notice::Нет секрета GEMINI_API_KEY (или PR из форка): ревью пропущено"
+          elif [ ! -d tool/ai_review ] || [ ! -f CLAUDE.md ]; then
+            echo "::notice::В базовой ветке ещё нет tool/ai_review: ревью пропущено"
+          else
+            echo "ok=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: dart-lang/setup-dart@v1
+        if: steps.ready.outputs.ok
+
+      - name: Review
+        if: steps.ready.outputs.ok
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_MODEL: ${{ vars.GEMINI_MODEL }}
+          BLOB_URL: ${{ github.server_url }}/${{ github.repository }}/blob/${{ github.event.pull_request.head.sha }}
+        run: |
+          git fetch --no-tags origin "$HEAD_SHA"
+          # Без сгенерированного и чужого кода: ревью он не нужен.
+          # quotePath: иначе имена с кириллицей придут в кавычках и кодах.
+          git -c core.quotePath=false diff --no-ext-diff "$BASE_SHA...$HEAD_SHA" -- . \
+            ':!*.lock' ':!*/go.sum' ':!*.pbxproj' ':!*.min.js' \
+            ':!app/assets/**' > "$RUNNER_TEMP/pr.diff"
+          cd tool/ai_review
+          dart pub get --enforce-lockfile
+          dart run ai_review ../../CLAUDE.md \
+            < "$RUNNER_TEMP/pr.diff" > "$RUNNER_TEMP/comment.md"
+
+      # Один комментарий на PR: новый пуш обновляет его, а не добавляет.
+      - name: Comment
+        if: steps.ready.outputs.ok
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.pull_request.number }}
+        run: |
+          [ -s "$RUNNER_TEMP/comment.md" ] || exit 0
+          gh pr comment "$PR" --repo "$GITHUB_REPOSITORY" \
+            --edit-last --create-if-none --body-file "$RUNNER_TEMP/comment.md"
